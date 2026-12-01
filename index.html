@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Yogi’s Daily Brief</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#12302b;--mute:#4f635e;--line:#d8e2de;--accent:#0f6b5c;--now:#c2410c;--soon:#a16207;--later:#3a5bb0;--box:#b91c1c;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1b19;--card:#172826;--ink:#e6f0ed;--mute:#a3b8b2;--line:#27403c;--accent:#4fc7ae;--now:#fb923c;--soon:#facc15;--later:#8fa8f0;--box:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em}
+h2{margin:0}
+#date{margin:2px 0 4px;color:var(--mute)}#upd{font-size:14px;color:var(--mute);margin-bottom:8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:99px;font:600 14px inherit;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.jump a:focus-visible,.item a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.jump{display:flex;gap:16px;overflow-x:auto;padding:4px 0 10px;font-weight:600;font-size:14px}
+.jump a{color:var(--accent);text-decoration:none;white-space:nowrap}
+section{margin-top:26px}
+section>h2{font-size:22px;display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--line);padding-bottom:6px}
+section>h2 small{font-size:13px;font-weight:400;color:var(--mute)}
+.item{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;border-left:5px solid var(--c)}
+.item::before{content:"";position:absolute;inset:0;background:var(--art) right 8px center/auto 90% no-repeat;opacity:.5;pointer-events:none}
+.item::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--card) 35%,transparent 100%);opacity:.8;pointer-events:none}
+.item>*{position:relative;z-index:1}
+.item[data-l="now"]{--c:var(--now)}.item[data-l="soon"]{--c:var(--soon)}.item[data-l="later"]{--c:var(--later)}
+.tag{font-size:12.5px;font-weight:600;color:var(--c)}
+.item h3{margin:2px 0 4px;font-size:17px;line-height:1.3;max-width:92%}
+.item h3 a{color:inherit;text-decoration:none}
+.item p{margin:0;font-size:15px;max-width:92%}
+.src{margin-top:6px;font-size:13px;color:var(--mute)}
+.boxing{border:2px solid var(--box);border-radius:14px;padding:4px 14px 14px;margin-top:12px;background:var(--card)}
+.bh{font-size:19px;font-weight:800;color:var(--box);margin:12px 0 0}
+.sub{margin:18px 0 0;font-size:15px;font-weight:700;color:var(--mute)}
+.empty{color:var(--mute);margin:12px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Yogi’s Daily Brief</h1>
+<p id="date"></p>
+<div id="upd" aria-live="polite">Loading…</div>
+<div class="bar" role="group" aria-label="Filter by importance">
+  <button class="chip" data-f="all" aria-pressed="true">All</button>
+  <button class="chip" data-f="now" aria-pressed="false">Big today</button>
+  <button class="chip" data-f="soon" aria-pressed="false">Important</button>
+  <button class="chip" data-f="later" aria-pressed="false">Will matter later</button>
+  <button class="chip" id="reload">Refresh</button>
+</div>
+<nav class="jump" aria-label="Sections"><a href="#tn">Tamil Nadu</a><a href="#in">India</a><a href="#world">World</a><a href="#sports">Sports</a></nav>
+<div id="app"></div>
+</main>
+<script>
+const L={now:"Big today",soon:"Important",later:"Will matter later"};
+const SECS=[["tn","Tamil Nadu","Your state first"],["in","India","National"],["world","World","Global"]];
+const col={tn:"#c2410c",in:"#138808",world:"#3a5bb0",boxing:"#b91c1c",cricket:"#0f766e",football:"#15803d",economy:"#0f6b5c",weather:"#0369a1",politics:"#7c2d12",science:"#4338ca",tech:"#6d28d9"};
+const G={
+tn:'<path d="M40 170h120M52 170v-18h96v18M62 152v-20h76v20M74 132v-20h52v20M86 112V94h28v18M96 94V78h8v16M100 78V64"/><circle cx="100" cy="58" r="5"/>',
+in:'<path d="M30 170h140M50 170V90q50-60 100 0v80M70 170V100q30-34 60 0v70M100 50v-14"/><circle cx="100" cy="30" r="7"/>',
+world:'<circle cx="100" cy="100" r="68"/><ellipse cx="100" cy="100" rx="30" ry="68"/><path d="M32 100h136M44 62h112M44 138h112"/>',
+boxing:'<path d="M60 150V90q0-40 45-40t45 30v40q0 20-20 20H80q-20 0-20-20zM60 130h90M90 50q-5-20 15-20"/><path d="M80 170h60"/>',
+cricket:'<path d="M70 40l28 16-48 100q-8 12-18 6t-2-18z"/><circle cx="140" cy="140" r="18"/><path d="M128 130q12 10 24 20"/>',
+football:'<circle cx="100" cy="100" r="68"/><path d="M100 70l28 20-10 34H82l-10-34zM100 70V32M128 90l34-10M118 124l20 28M82 124l-20 28M72 90L38 80"/>',
+economy:'<path d="M30 170h140M45 170v-30M75 170v-60M105 170v-80M135 170v-110M165 170V50"/><path d="M40 120l40-30 30 12 55-55M150 48h20v20"/>',
+tech:'<rect x="60" y="60" width="80" height="80" rx="8"/><rect x="82" y="82" width="36" height="36"/><path d="M80 60V38M100 60V38M120 60V38M80 140v22M100 140v22M120 140v22M60 80H38M60 100H38M60 120H38M140 80h22M140 100h22M140 120h22"/>',
+weather:'<path d="M60 120q-26 0-26-24t26-24q8-30 40-30t42 28q28 0 28 26t-28 24z"/><path d="M70 140l-8 22M100 140l-8 22M130 140l-8 22"/>',
+politics:'<path d="M30 170h140M40 150h120M50 150V90M80 150V90M110 150V90M140 150V90M36 90h128L100 50z"/>',
+science:'<ellipse cx="100" cy="100" rx="70" ry="26"/><ellipse cx="100" cy="100" rx="70" ry="26" transform="rotate(60 100 100)"/><ellipse cx="100" cy="100" rx="70" ry="26" transform="rotate(120 100 100)"/><circle cx="100" cy="100" r="8"/>'};
+const RULES=[[/rain|cyclone|weather|flood|storm|heat|monsoon/i,"weather"],[/tariff|economy|inflation|rbi|market|sensex|gdp|trade|budget|tax|oil|price/i,"economy"],[/ai\b|tech|chip|software|isro|space|satellite|nvidia/i,"tech"],[/climate|cop\d|science|research|study|health|vaccine/i,"science"],[/election|parliament|assembly|minister|bill|govt|government|court|poll|party|cm |pm /i,"politics"],[/cricket|ipl|odi|t20|test match|bcci/i,"cricket"],[/football|fifa|premier league|isl|goal/i,"football"]];
+function artKey(x){if(x.r==="boxing")return"boxing";for(const[re,k]of RULES)if(re.test(x.t))return k;return x.r==="sports"?"cricket":x.r}
+function art(x){const k=artKey(x),svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="${col[k]||"#0f6b5c"}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${G[k]||G.world}</svg>`;return`url("data:image/svg+xml,${encodeURIComponent(svg)}")`}
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function ago(p){const h=(Date.now()-new Date(p))/36e5;return h<1?"just now":h<24?Math.round(h)+" h ago":Math.round(h/24)+" d ago"}
+let f="all",DATA=null;
+const item=x=>`<article class="item" data-l="${esc(x.l)}" style="--art:${art(x)}"><div class="tag">${esc(L[x.l]||"")}</div><h3><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.t)}</a></h3>${x.s?`<p>${esc(x.s)}</p>`:""}<div class="src">${esc(x.src)} · ${esc(ago(x.p))}</div></article>`;
+const list=a=>{const r=a.filter(x=>f==="all"||x.l===f);return r.length?r.map(item).join(""):'<p class="empty">Nothing in this group today.</p>'};
+function render(){
+ if(!DATA)return;const by=r=>DATA.items.filter(x=>x.r===r);
+ let h=SECS.map(([id,t,s])=>`<section id="${id}"><h2>${t}<small>${s}</small></h2>${list(by(id))}</section>`).join("");
+ h+=`<section id="sports"><h2>Sports<small>What is hot</small></h2><div class="boxing"><h3 class="bh">Boxing</h3>${list(by("boxing"))}</div><h3 class="sub">Other sports</h3>${list(by("sports"))}</section>`;
+ document.getElementById("app").innerHTML=h}
+async function load(){
+ const u=document.getElementById("upd");
+ try{const r=await fetch("news.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;DATA=await r.json();
+  u.textContent="Last updated "+new Date(DATA.updated).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});render()}
+ catch(e){u.textContent=DATA?"Offline: showing saved news.":"Could not load news yet. Run the refresh workflow once."}}
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{f=b.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+document.getElementById("reload").onclick=load;
+document.getElementById("date").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+load();setInterval(load,30*60*1000);
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
