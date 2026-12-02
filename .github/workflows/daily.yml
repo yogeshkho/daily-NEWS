@@ -1,8 +1,9 @@
 name: Refresh news
 on:
   schedule:
-    - cron: "30 0 * * *"
-    - cron: "30 12 * * *"
+       - cron: "17 0 * * *"
+       - cron: "43 12 * * *"
+       - cron: "23 6 * * *"
   workflow_dispatch:
 permissions:
   contents: write
